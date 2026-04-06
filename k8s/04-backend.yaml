@@ -17,7 +17,7 @@ spec:
         - name: gitea-registry-secret
       containers:
       - name: backend
-        image: 192.168.10.101:30000/qorgh529/portal-backend:latest
+        image: gitea-http.gitea.svc.cluster.local:3000/qorgh529/portal-backend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 8000
