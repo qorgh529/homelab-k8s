@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: http://192.168.x.x:3000/username/k8s-portal.git
+    repoURL: http://192.168.10.101:30000/qorgh529/k8s-portal.git
     targetRevision: main
     path: k8s
   destination:
