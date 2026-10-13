@@ -21,15 +21,8 @@ CREATE TABLE IF NOT EXISTS user_webpages (
     PRIMARY KEY (user_id, webpage_id)
 );
 
--- Default admin account (password: admin1234)
-INSERT INTO users (username, password_hash, is_admin)
-VALUES ('admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMxRmfvym', TRUE)
-ON CONFLICT (username) DO NOTHING;
-
--- Default test user (password: user1234)
-INSERT INTO users (username, password_hash, is_admin)
-VALUES ('user1', '$2b$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', FALSE)
-ON CONFLICT (username) DO NOTHING;
+-- 기본 계정은 여기서 만들지 않습니다.
+-- admin 계정은 백엔드가 처음 시작할 때 생성합니다 (ADMIN_INITIAL_PASSWORD 또는 무작위 비밀번호, 첫 로그인 시 변경 강제).
 
 -- Sample webpages
 INSERT INTO webpages (name, url, description, icon) VALUES

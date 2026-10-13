@@ -1,1 +1,2 @@
 k8s/11-notify-secrets.yaml
+k8s/03-secrets.yaml

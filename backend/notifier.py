@@ -14,7 +14,7 @@ DB_CONFIG = {
     "port":     int(os.getenv("DB_PORT", "5432")),
     "database": os.getenv("DB_NAME", "portaldb"),
     "user":     os.getenv("DB_USER", "portaluser"),
-    "password": os.getenv("DB_PASSWORD", "portalpass"),
+    "password": os.environ["DB_PASSWORD"],  # 필수 — 기본값 없음
 }
 
 # ── 환경변수 fallback ─────────────────────────────────────

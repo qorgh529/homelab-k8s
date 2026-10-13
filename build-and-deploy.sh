@@ -23,6 +23,10 @@ echo "✅ 이미지 빌드 완료"
 echo ""
 echo "[3/5] 네임스페이스 및 기본 리소스 생성..."
 kubectl apply -f k8s/01-namespace.yaml
+if [ ! -f k8s/03-secrets.yaml ]; then
+  echo "❌ k8s/03-secrets.yaml 이 없습니다. 03-secrets.yaml.example 을 복사해 실제 값을 넣으세요."
+  exit 1
+fi
 kubectl apply -f k8s/03-secrets.yaml
 echo "✅ 네임스페이스 생성 완료"
 
@@ -51,9 +55,7 @@ echo "======================================"
 echo ""
 echo "  접속 URL: http://localhost:30090"
 echo ""
-echo "  기본 계정:"
-echo "    관리자 - ID: admin     PW: admin1234"
-echo "    일반   - ID: user1     PW: user1234"
+echo "  관리자 초기 비밀번호: kubectl logs deploy/backend -n web-portal | grep INIT"
 echo ""
 echo "  상태 확인: kubectl get all -n web-portal"
 echo "======================================"

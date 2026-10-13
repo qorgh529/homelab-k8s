@@ -32,7 +32,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SECRET_KEY = os.getenv("JWT_SECRET", "supersecretkey1234")
+def _require_env(name: str) -> str:
+    """필수 환경변수. 없으면 안전하지 않은 기본값으로 뜨지 않도록 기동을 중단한다."""
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"필수 환경변수 {name} 가 설정되지 않았습니다 (K8s Secret 확인).")
+    return value
+
+SECRET_KEY = _require_env("JWT_SECRET")
 ALGORITHM = "HS256"
 security = HTTPBearer()
 MAX_LOGIN_ATTEMPTS = 5
@@ -42,7 +49,7 @@ DB_CONFIG = {
     "port": int(os.getenv("DB_PORT", "5432")),
     "database": os.getenv("DB_NAME", "portaldb"),
     "user": os.getenv("DB_USER", "portaluser"),
-    "password": os.getenv("DB_PASSWORD", "portalpass"),
+    "password": _require_env("DB_PASSWORD"),
 }
 
 def get_db():
@@ -97,21 +104,19 @@ def init_db():
         except Exception:
             pass
 
-    # 기본 관리자 계정 (최초 로그인 시 비밀번호 변경 불필요)
+    # 최초 관리자 계정: 이미 admin이 있으면 아무것도 하지 않음.
+    # 비밀번호는 ADMIN_INITIAL_PASSWORD 환경변수, 없으면 무작위 생성 후 로그에 1회 출력.
+    # 첫 로그인 시 비밀번호 변경 강제.
     cur.execute("SELECT id FROM users WHERE username = 'admin'")
     if not cur.fetchone():
-        hashed = bcrypt.hashpw("admin1234".encode(), bcrypt.gensalt()).decode()
+        initial_pw = os.getenv("ADMIN_INITIAL_PASSWORD")
+        if not initial_pw:
+            initial_pw = secrets.token_urlsafe(16)
+            print(f"[INIT] admin 계정 생성 — 임시 비밀번호: {initial_pw} (첫 로그인 후 변경 필요)")
+        hashed = bcrypt.hashpw(initial_pw.encode(), bcrypt.gensalt()).decode()
         cur.execute(
-            "INSERT INTO users (username, password_hash, is_admin, must_change_password) VALUES (%s, %s, TRUE, FALSE)",
+            "INSERT INTO users (username, password_hash, is_admin, must_change_password) VALUES (%s, %s, TRUE, TRUE)",
             ("admin", hashed)
-        )
-    # 테스트 일반 사용자 (최초 로그인 시 비밀번호 변경 필요)
-    cur.execute("SELECT id FROM users WHERE username = 'user1'")
-    if not cur.fetchone():
-        hashed = bcrypt.hashpw("user1234".encode(), bcrypt.gensalt()).decode()
-        cur.execute(
-            "INSERT INTO users (username, password_hash, is_admin, must_change_password) VALUES (%s, %s, FALSE, TRUE)",
-            ("user1", hashed)
         )
     conn.commit()
     cur.close()

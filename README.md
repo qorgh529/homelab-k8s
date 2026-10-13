@@ -301,7 +301,7 @@ nginx-portal/
 │   ├── 00-hub.yaml           # hub 네임스페이스 + Deployment + Service
 │   ├── 01-namespace.yaml
 │   ├── 02-postgres.yaml      # PostgreSQL + PVC
-│   ├── 03-secrets.yaml       # DB / JWT 시크릿
+│   ├── 03-secrets.yaml.example # DB / JWT 시크릿 템플릿 (실제 파일은 .gitignore)
 │   ├── 04-backend.yaml       # FastAPI Deployment
 │   ├── 05-frontend.yaml      # Nginx Deployment
 │   ├── 07-clusterissuer.yaml # Let's Encrypt ClusterIssuer
